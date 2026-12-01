@@ -1,0 +1,10 @@
+<library path="nlos_base">
+  <class name="nlos_base/NanoSystem"
+         type="nlos_base::NanoSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      Arduino Nano differential drive: wheel velocity targets in encoder counts/s over serial,
+      cumulative encoder counts back every 20 ms.
+    </description>
+  </class>
+</library>

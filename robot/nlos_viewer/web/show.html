@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0c0d">
+<title>A robot that finds sounds out of sight</title>
+<link rel="stylesheet" href="/show.css">
+</head>
+<body>
+<!-- Presentation screen of the NLOS robot, served at /show by viewer_node.py: for an audience, read-only. It sends no
+     command to the robot (show.js only reads). Top: title, the three steps of the search cycle, who drives; left: the
+     map with camera inset and legend; right: what the robot is doing, the predicted maps and a few facts.
+     Add ?demo for a synthetic robot. -->
+<header class="bar">
+  <div class="title"><b>Survivor search</b><span>A robot that finds sounds out of sight</span></div>
+  <ol class="steps" id="steps"><li>Listen</li><li>Predict map</li><li>Move</li></ol>
+  <div class="who" id="who"></div>
+</header>
+<main class="stage">
+  <section class="mapbox">
+    <canvas id="map"></canvas>
+    <figure class="cam" id="camBox" hidden><img id="cam" alt=""><figcaption>Robot camera view</figcaption></figure>
+    <div class="legend" id="legend"></div>
+    <div class="lost" id="lost" hidden>Connection to the robot lost</div>
+  </section>
+  <aside class="tell">
+    <div class="now">
+      <div class="label">Right now</div>
+      <h1 id="title">Connecting to the robot</h1>
+      <p id="sub"></p>
+      <div class="prog" id="prog"><i></i></div>
+    </div>
+    <div class="hyp">
+      <div class="label">Maps the robot predicted <span id="hypN"></span></div>
+      <div class="grid" id="hyps"></div>
+      <p class="cap" id="hypCap">The robot draws several versions of places it has not seen yet, such as behind walls, and gives more weight to the maps that fit the direction of the sound it heard. The outlined map is the most likely one.</p>
+    </div>
+    <div class="facts" id="facts"></div>
+  </aside>
+</main>
+<script src="/icons.js"></script>
+<script src="/state.js"></script>
+<script src="/demo.js"></script>
+<script src="/show.js"></script>
+</body>
+</html>

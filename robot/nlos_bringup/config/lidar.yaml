@@ -1,0 +1,72 @@
+# PACECAT LDS-50C-E-12 through the vendor driver (github.com/BlueSeaLidar/PacecatLidar2D,
+# ros2/pacecat-ros2, MIT). Read against the driver source (node.cpp, sdk/src/pacecat.cpp).
+# Loaded by lidar.launch.py (pacecat_node); publishes /scan in the `laser` frame.
+# Network: the LiDAR keeps its factory address 192.168.158.98:6543; the Jetson's wired port (enP8p1s0) is set to
+# 192.168.158.15 on the same subnet and receives on port 6668.
+pacecat_node:
+  ros__parameters:
+    frame_id: laser               # driver default is "map"
+    scan_topic: scan              # -> /scan
+    cloud_topic: cloud
+    dev_id: -1
+    raw_bytes: 3
+    output_360: true              # the per-sector path has wrong angle_max and scan_time
+    output_scan: true
+    output_cloud2: false          # its PointCloud2 intensity field is declared with the wrong type
+
+    # Masks only apply when the angle filter is on. Angles are the driver's ROS angles:
+    # 0 = +X (the triangle mark), counter-clockwise positive, in radians.
+    with_angle_filter: true
+    min_angle: -3.1415927
+    max_angle: 3.1415927
+    # 3rd-4th floor pillars (robot.yaml laser_occluders). Measured on the robot (60 scans at rest,
+    # cable taped behind the rear pillar): no return over 44.0..71.2 deg (front left), -73.8..-48.0 deg (front
+    # right) and beyond +-164.2 deg (rear). That is 2-3 times the geometric width of a 9-12 mm pillar 5-6 cm away
+    # (about 10 deg): so close to the window a pillar blocks part of the beam over a wide angle.
+    # Inside these sectors the pillar edges also gave false returns at 0.19-0.25 m (51.2..52.7 deg and
+    # -65 deg), beyond min_dist, which a distance threshold cannot remove without hiding real near obstacles.
+    # Masks = measured sectors + about 1.5 deg; 92 deg of the turn in all.
+    mask1: "0.750,1.265"          # front left,  43.0 .. 72.5 deg
+    mask2: "-1.309,-0.812"        # front right, -75.0 .. -46.5 deg
+    mask3: "2.845,3.1416"         # rear cable pillar, beyond +-163.0 deg (split at +-pi)
+    mask4: "-3.1416,-2.845"
+
+    # Fixed point count per turn: slam_toolbox drops scans whose size changes, and the
+    # native count varies with motor speed. 0.25 deg -> 1440 points; it must be coarser than
+    # the native resolution (0.12 deg at 10 Hz, 0.18 deg at 15 Hz).
+    hard_resample: false
+    soft_resample: true
+    resample_res: 0.25
+
+    with_checksum: true
+    reversed: false
+    min_dist: 0.12                # drops the pillars themselves (5.3-6.4 cm away)
+    max_dist: 40.0
+    error_circle: 3
+    error_scale: 0.9
+    log_enable: false
+    log_path: "/tmp/pacecat_ros2.txt"
+
+    type: "udp"
+    lidar_ip: "192.168.158.98"
+    lidar_port: 6543
+    local_port: 6668
+    group_listener: false
+    group_ip: "224.1.2.3"
+    adapter: "enP8p1s0"           # Jetson wired port (driver default eth0)
+
+    uuid: -1
+    # -1 = leave the LiDAR's own setting unchanged
+    with_confidence: -1
+    with_smooth: -1
+    with_deshadow: -1
+    alarm_msg: -1
+    rpm: -1
+    direction: -1
+    ats: -1
+
+    time_mode: 0                  # host receive time (about one sector late)
+    ntp_ip: "192.168.158.50"
+    ntp_port: 5678
+    ntp_enable: -1
+    ptp_enable: -1

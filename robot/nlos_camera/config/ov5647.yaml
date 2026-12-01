@@ -1,0 +1,80 @@
+# Parameters of ov5647_camera_node. Loaded by launch/camera.launch.py, and by
+# nlos_bringup/launch/console.launch.py, which overrides sensor_mode (3) and fps (15).
+ov5647_camera:
+  ros__parameters:
+    device: /dev/video0       # CAM1 is video0 while CAM0 is empty
+    # 0: 2592x1944 @15, 1: 1920x1080 @30, 2: 1296x972 @30 (binned), 3: 640x480 @90,
+    # 4: 1280x720 @60 (binned, 16:9 crop). Resolution follows the mode.
+    sensor_mode: 4
+    fps: 30.0
+    frame_id: camera_optical_frame
+    bayer_pattern: bggr       # verified on this module (red and orange objects render correctly)
+    gamma: 2.2
+
+    auto_exposure: true
+    target_level: 0.18        # mean linear level the exposure loop aims for (0..1)
+    exposure_us: 20000.0      # start value; driver units are microseconds
+    gain: 32.0                # start value; driver units are 1/16 (16 = 1x)
+    max_exposure_us: 30000.0  # also capped at 95 % of the frame period
+    max_gain: 160.0
+    anti_flicker_hz: 60.0     # mains frequency (Korea 60 Hz); 0 = off
+
+    auto_white_balance: true
+    wb_gains: [1.0, 1.0, 1.0] # r g b, used when auto_white_balance is false
+
+    # Raw samples are 10 bits left-aligned in 16 (black 16 of 1023 -> 1024). Measure with
+    # `calibrate_raw.py black` on the module in use.
+    black_level: 1024
+
+    # Lens shading: off until measured with `calibrate_raw.py shading`, which writes these keys.
+    lens_shading:
+      grid_w: 0
+      grid_h: 0
+
+    # White point along the color temperature and color correction matrices of the OV5647
+    # (Raspberry Pi Camera Module v1), from the Raspberry Pi tuning file
+    # src/ipa/rpi/vc4/data/ov5647.json (libcamera), Copyright 2019-2020 Raspberry Pi Ltd,
+    # BSD-2-Clause; license text at the end of this file. Modules with another lens or IR filter
+    # need their own values.
+    awb:
+      on_curve: true          # keep the gray-world estimate on this curve
+      ct_curve: [2500.0, 1.0289, 0.4503, 2803.0, 0.9428, 0.5108, 2914.0, 0.9406, 0.5127,
+                 3605.0, 0.8261, 0.6249, 4540.0, 0.7331, 0.7533, 5699.0, 0.6715, 0.8627,
+                 8625.0, 0.6081, 1.0012]                # (K, r/g, b/g) of a gray surface
+    ccm:
+      ct: [2873.0, 2965.0, 3606.0, 4700.0, 5890.0, 7600.0]
+      matrices: [1.88195, -0.26249, -0.61946, -0.63842, 2.11535, -0.47693, -0.13531, -0.99739, 2.13271,
+                 2.15048, -0.51859, -0.63189, -0.53572, 1.92585, -0.39013, 0.01831, -1.48576, 2.46744,
+                 1.97522, -0.43847, -0.53675, -0.56151, 1.99765, -0.43614, -0.12438, -0.77056, 1.89493,
+                 2.00971, -0.51461, -0.49511, -0.52109, 2.01003, -0.48894, -0.09527, -0.67318, 1.76845,
+                 2.13616, -0.65283, -0.48333, -0.48364, 1.93115, -0.44751, -0.13465, -0.54831, 1.68295,
+                 2.06599, -0.39161, -0.67439, -0.50883, 2.27467, -0.76583, -0.13961, -0.66121, 1.80081]
+
+    log_timing: false         # every 5 s: frame rate, time per processing step, exposure, white balance
+
+    # Intrinsics: all zero until the camera is calibrated (camera_calibration package).
+    camera_info:
+      k: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      d: [0.0, 0.0, 0.0, 0.0, 0.0]
+
+# License of the awb.ct_curve and ccm values (Raspberry Pi tuning file):
+#
+# Copyright 2019-2020 Raspberry Pi Ltd
+#
+# Redistribution and use in source and binary forms, with or without modification, are permitted
+# provided that the following conditions are met:
+#
+# 1. Redistributions of source code must retain the above copyright notice, this list of
+#    conditions and the following disclaimer.
+# 2. Redistributions in binary form must reproduce the above copyright notice, this list of
+#    conditions and the following disclaimer in the documentation and/or other materials provided
+#    with the distribution.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR
+# IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+# FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+# CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+# DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+# WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY
+# WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

@@ -1,0 +1,37 @@
+# ros2_control: controller_manager, joint_state_broadcaster and diff_drive_controller.
+# Loaded by base.launch.py (ros2_control_node and both spawners). base.launch.py also sets the wheel geometry,
+# remaps cmd_vel / odom and, with imu:=true, turns enable_odom_tf off (the EKF publishes odom -> base_link).
+controller_manager:
+  ros__parameters:
+    update_rate: 50  # Hz; the Nano samples encoders every 20 ms
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+diff_drive_controller:
+  ros__parameters:
+    left_wheel_names: [left_wheel_joint]
+    right_wheel_names: [right_wheel_joint]
+    # wheel_separation and wheel_radius are set from config/robot.yaml by base.launch.py
+
+    odom_frame_id: odom
+    base_frame_id: base_link
+    enable_odom_tf: true
+    publish_rate: 50.0
+    position_feedback: true
+    open_loop: false
+    cmd_vel_timeout: 0.5
+
+    pose_covariance_diagonal: [0.001, 0.001, 1.0e6, 1.0e6, 1.0e6, 0.03]
+    twist_covariance_diagonal: [0.001, 0.001, 1.0e6, 1.0e6, 1.0e6, 0.03]
+
+    # 0.30 m/s needs ~1420 counts/s per wheel (radius 0.03325 m, 990 counts/rev), under the 1800 firmware limit
+    linear.x.max_velocity: 0.30
+    linear.x.min_velocity: -0.30
+    linear.x.max_acceleration: 0.5
+    angular.z.max_velocity: 2.0
+    angular.z.min_velocity: -2.0
+    angular.z.max_acceleration: 3.0

@@ -1,0 +1,93 @@
+/* Styles of the presentation screen (show.html): read from 2 to 3 m on a large screen. Same rules as the operator
+   console (style.css): the map is the figure, the chrome has no color, amber = sound, blue = the robot. Sizes follow
+   the screen (rem = 1.2 % of the width or 2.05 % of the height, 13 to 22 px), so a projector and a laptop show the
+   same layout. */
+@font-face { font-family: "Pretendard"; font-weight: 400; font-display: swap; src: local("Pretendard Regular"), local("Pretendard-Regular"), url("/vendor/pretendard-400.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 500; font-display: swap; src: local("Pretendard Medium"), local("Pretendard-Medium"), url("/vendor/pretendard-500.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 600; font-display: swap; src: local("Pretendard SemiBold"), local("Pretendard-SemiBold"), url("/vendor/pretendard-600.woff2") format("woff2"); }
+:root {
+  --bg: #0c0c0d; --panel: #121213; --raise: #29292d; --line: #26262a; --line2: #3a3a40;
+  --ink: #f3f3f4; --ink2: #c3c3c9; --muted: #92929b;
+  --ok: #58b06c; --bad: #ee5b50; --off: #55555c; --sound: #f0a93b; --laser: #6aa6ff;
+}
+* { box-sizing: border-box; }
+html { font-size: clamp(13px, min(1.2vw, 2.05vh), 22px); }      /* follows the smaller of width and height */
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--ink);
+  font: 400 1rem/1.5 "Pretendard", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+[hidden] { display: none !important; }
+
+/* ---------- top line: what this is, where the robot is in its cycle, who drives ---------- */
+.bar { display: flex; align-items: center; gap: 2rem; padding: 0 1.6rem; height: 3.6rem; flex: none; border-bottom: 1px solid var(--line); }
+.title { display: flex; align-items: baseline; gap: .9rem; white-space: nowrap; }
+.title b { font-weight: 600; letter-spacing: .02em; font-size: 1.1rem; }
+.title span { color: var(--ink2); }
+.steps { list-style: none; display: flex; margin: 0 0 0 auto; padding: 0; counter-reset: s; }
+.steps li { display: flex; align-items: center; gap: .55rem; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.steps li::before { counter-increment: s; content: counter(s); width: 1.55rem; height: 1.55rem; border-radius: 50%;
+  border: 1px solid var(--line2); display: grid; place-items: center; font-size: .8rem; }
+.steps li + li { margin-left: .8rem; }
+.steps li + li::after { content: ""; order: -1; width: 1.6rem; height: 1px; background: var(--line2); margin-right: .25rem; }
+.steps li.on { color: var(--ink); font-weight: 600; }
+.steps li.on::before { background: var(--ink); border-color: var(--ink); color: #0c0c0d; font-weight: 600; }
+.who { display: flex; align-items: center; gap: .55rem; font-weight: 600; min-width: 7.5rem; justify-content: flex-end; white-space: nowrap; color: var(--ink2); }
+.who i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--off); }
+.who.manual { color: var(--ink); } .who.manual i { background: var(--ink); }
+.who.auto { color: var(--laser); } .who.auto i { background: var(--laser); }
+.who.off { color: var(--bad); } .who.off i { background: var(--bad); }
+
+/* ---------- map | what the robot is thinking ---------- */
+.stage { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(22rem, 31vw, 34rem); }
+.mapbox { position: relative; min-width: 0; }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.legend { position: absolute; left: 1.2rem; bottom: 1.2rem; display: grid; grid-template-columns: auto auto; gap: .3rem 1.6rem;
+  background: rgba(12,12,13,.84); padding: .8rem 1.1rem; border-radius: 8px; font-size: .82rem; color: var(--ink2); }
+.legend div { display: flex; align-items: center; gap: .65rem; white-space: nowrap; }
+.legend canvas { flex: none; }
+/* the robot's camera, bottom right beside the legend (shown while the camera publishes); the map keeps above both */
+.cam { position: absolute; right: 1.2rem; bottom: 1.2rem; margin: 0; width: clamp(12rem, 18rem, 34vw); background: #000;
+  border-radius: 8px; overflow: hidden; outline: 1px solid var(--line2); cursor: zoom-in; transition: width .2s; z-index: 2; }
+.cam.big { width: min(46rem, 62%); cursor: zoom-out; }                  /* click: larger picture over the map */
+.cam img { display: block; width: 100%; height: auto; min-height: 7rem; background: #000; }        /* the picture's own shape */
+.cam img:not([src]) { visibility: hidden; }
+.cam figcaption { position: absolute; left: .7rem; bottom: .5rem; font-size: .78rem; color: var(--ink); background: rgba(12,12,13,.7);
+  padding: .1rem .5rem; border-radius: 4px; }
+.cam.ph::after { content: "Camera feed"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: .9rem; }
+.lost { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(12,12,13,.82); font-size: 1.6rem; font-weight: 600; }
+
+.tell { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.label { font-size: .78rem; font-weight: 600; letter-spacing: .08em; color: var(--muted); }
+.label span { letter-spacing: 0; font-weight: 500; margin-left: .3rem; }
+.now { padding: 1.7rem 1.8rem 1.4rem; border-bottom: 1px solid var(--line); min-height: 13.2rem; }   /* room for two lines each: no jump */
+.now h1 { margin: .55rem 0 .6rem; font-size: 2rem; line-height: 1.25; font-weight: 600; letter-spacing: -.01em; }
+.now p { margin: 0; color: var(--ink2); font-size: 1.05rem; }
+.prog { height: 3px; background: var(--raise); margin-top: 1rem; border-radius: 2px; overflow: hidden; visibility: hidden; }
+.prog.on { visibility: visible; }
+.prog i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .15s linear; }
+
+.hyp { padding: 1.4rem 1.8rem 1.2rem; border-bottom: 1px solid var(--line); flex: 1; min-height: 0; overflow: hidden; }
+.hyp .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem .7rem; margin-top: .9rem; }
+.hyp figure { margin: 0; }
+.hyp canvas { width: 100%; aspect-ratio: 1; display: block; background: #0c0c0d; border-radius: 4px; outline: 1px solid var(--line2); outline-offset: -1px; }
+.hyp figure.best canvas { outline: 2px solid var(--sound); outline-offset: -2px; }
+.hyp figcaption { margin-top: .35rem; font-size: .9rem; color: var(--ink); font-weight: 600; }
+.hyp figure.best figcaption { color: var(--sound); }
+.hyp .cap { margin: 1.1rem 0 0; font-size: .9rem; color: var(--ink2); }
+.hyp .empty { grid-column: 1 / -1; color: var(--muted); font-size: .95rem; padding: 1.2rem 0; }
+
+.facts { padding: 1.1rem 1.8rem 1.3rem; display: grid; grid-template-columns: auto 1fr; gap: .3rem 1.4rem; font-size: .85rem; }
+.facts .k { color: var(--muted); } .facts .v { color: var(--ink2); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* narrow screens: the story under the map */
+@media (max-width: 900px) {
+  html { font-size: 15px; }
+  body { height: auto; min-height: 100vh; overflow: auto; }
+  .bar { height: auto; padding: .7rem 1rem; gap: .6rem 1rem; flex-wrap: wrap; }
+  .title span { display: none; }
+  .stage { display: flex; flex-direction: column; }
+  .mapbox { height: 58vh; }
+  .legend { display: none; }
+  .cam { width: 42vw; right: .6rem; bottom: .6rem; }
+  .tell { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+  .now { min-height: 0; } .now h1 { font-size: 1.6rem; }
+}

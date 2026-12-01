@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+# colcon
+build/
+install/
+log/
+# outputs, weights and corpora of sim/ (weights are in the release)
+runs/
+data_*/
+beats/
+IPDnet/
+*.pt
+*.npz
+venv/
