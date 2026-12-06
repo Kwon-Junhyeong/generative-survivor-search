@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>nlos_imu</name>
+  <version>0.1.0</version>
+  <description>BNO085 IMU (GY-BNO08X board) on the Jetson I2C bus as sensor_msgs/Imu.</description>
+  <maintainer email="meoruu00@gmail.com">Junhyeong Kwon</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>python3-smbus2</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

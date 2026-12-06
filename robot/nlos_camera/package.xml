@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>nlos_camera</name>
+  <version>0.1.0</version>
+  <description>OV5647 camera node: raw V4L2 capture with a software ISP (black level, lens shading, white balance, demosaicing, color correction, auto exposure with flicker avoidance).</description>
+  <maintainer email="meoruu00@gmail.com">Junhyeong Kwon</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>libopencv-dev</depend>
+
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>v4l-utils</exec_depend>
+
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

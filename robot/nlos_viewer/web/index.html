@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0c0c0d">
+<title>Robot console</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<!-- Operator console of the NLOS robot, filled by app.js (view3d.js: 3D tab, pipeline.js: pipeline tab). -->
+<header class="top">
+  <div class="brand"><b>Survivor search</b><span class="sub">Sound source search robot console</span></div>
+  <div class="chips" id="chips"></div>
+  <div class="ctrl" id="ctrl"></div>
+  <a class="showlink" href="/show" target="_blank" rel="noopener" title="Open the read-only audience view in a new window">Presentation</a>
+  <div class="conn" id="conn"><span class="dot off"></span><span>Connecting</span></div>
+  <button id="estop" class="estop" title="Zero speed · stop search · cancel Nav2 goal (Esc)">Emergency stop</button>
+</header>
+<div class="alarm" id="alarm" hidden></div>
+
+<main class="layout">
+  <section class="card mapcard">
+    <div class="card-head">
+      <div class="seg" id="viewTabs"><button data-view="2d" class="on">2D map</button><button data-view="3d">3D robot</button><button data-view="pipe">Pipeline</button></div>
+      <div class="tools" id="tools3d" hidden>
+        <span class="lab">Show</span>
+        <button id="t3Axes" class="tool on" title="TF axes">Axes</button>
+        <button id="t3Labels" class="tool on" title="Frame names">Labels</button>
+        <button id="t3Scan" class="tool on" title="LiDAR points">LiDAR</button>
+        <button id="t3Model" class="tool on" title="Robot 3D model">Model</button>
+        <button id="t3Search" class="tool on" title="Possible survivor positions · target · path">Search</button>
+        <button id="t3Reset" class="tool" title="Reset view">Reset view</button>
+      </div>
+      <div class="tools" id="tools2d">
+        <span class="lab">Show</span>
+        <div class="seg" id="layers">
+          <button data-layer="map" class="on">Map</button>
+          <button data-layer="scan" class="on">LiDAR</button>
+          <button data-layer="sound" class="on">Sound</button>
+          <button data-layer="pred" class="on">Prediction</button>
+          <button data-layer="grid" class="on">Grid</button>
+        </div>
+        <button id="goalMode" class="tool" title="Click the map to set a Nav2 goal">Set goal</button>
+        <button id="goalCancel" class="tool" title="Cancel Nav2 goal" hidden>Cancel goal</button>
+        <button id="follow" class="tool on" title="Follow the robot">Follow</button>
+        <button id="fit" class="tool" title="Show the whole map">Fit</button>
+        <button id="zoomOut" class="tool icon" title="Zoom out">−</button>
+        <button id="zoomIn" class="tool icon" title="Zoom in">+</button>
+        <button id="resetMap" class="tool" title="Erase the SLAM map and start again at the current pose">Reset map</button>
+        <button id="rec" class="tool" title="Record the run (rosbag: raw mic signals, LiDAR, odometry, IMU, map, search state, camera) to ~/nlos_ws/data/bags on the Jetson">Record</button>
+        <button id="save" class="tool primary" title="Save the map to ~/nlos_ws/data/maps on the Jetson">Save map</button>
+      </div>
+    </div>
+    <div class="mapwrap" id="mapwrap"><canvas id="map"></canvas><div class="maphint" id="maphint"></div>
+      <div class="pipe" id="pipe" hidden></div>
+      <div class="view3d" id="view3d" hidden><div class="legend3d mono" id="legend3d"></div></div></div>
+    <div class="card-foot mono" id="mapFoot">—</div>
+  </section>
+
+  <aside class="side">
+    <section class="card">
+      <div class="card-head"><h2>System</h2><span class="muted small">Start · stop on the Jetson</span></div>
+      <table class="procs" id="procs"></table>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Sound source search</h2><span class="badge" id="searchBadge">Off</span></div>
+      <div class="search">
+        <label class="method">Method
+          <select id="searchMethod">
+            <option value="cpost">Acoustic model + computed source probability</option>
+            <option value="frontier">Nearest frontier, no sound</option>
+          </select></label>
+        <div class="search-btns"><button class="primary-btn" id="searchStart">Start search</button><button id="searchStop">Stop</button></div>
+        <div class="kv mono" id="searchKv"></div>
+        <div class="cap">Weight per map hypothesis (%)</div>
+        <div class="weights" id="weights"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Sensor status</h2><span class="muted small" id="statusSummary"></span></div>
+      <table class="status" id="status"></table>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Drive control</h2><span class="muted small">Keyboard W A S D / arrow keys</span></div>
+      <div class="drive">
+        <div class="pad" id="pad"><div class="knob" id="knob"></div><span class="lab f">Forward</span><span class="lab b">Reverse</span><span class="lab l">Left</span><span class="lab r">Right</span></div>
+        <div class="drive-side">
+          <div class="seg full" id="speed"><button data-s="0.4" class="on">Slow</button><button data-s="0.7">Normal</button><button data-s="1.0">Fast</button></div>
+          <button class="stop" id="stop">Stop</button>
+        </div>
+      </div>
+      <div class="kv mono" id="driveKv"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Camera</h2><span class="muted small mono" id="camInfo"></span></div>
+      <div class="camwrap"><img id="cam" alt=""><div class="placeholder" id="camPh">No camera signal</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Mic array</h2><span class="badge" id="doaBadge">Idle</span></div>
+      <div class="audio">
+        <canvas id="doaPolar"></canvas>
+        <div class="meters" id="meters"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>2D LiDAR</h2>
+        <div class="seg small" id="lidarRange"><button data-r="2">2 m</button><button data-r="5" class="on">5 m</button><button data-r="10">10 m</button></div>
+      </div>
+      <canvas id="lidarPolar"></canvas>
+      <div class="card-foot mono" id="lidarFoot">—</div>
+    </section>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+<script type="importmap">{ "imports": { "three": "/vendor/three.module.min.js" } }</script>
+<script src="/icons.js"></script>
+<script src="/pipeline.js"></script>
+<script src="/state.js"></script>
+<script src="/demo.js"></script>
+<script src="/app.js"></script>
+<script type="module" src="/view3d.js"></script>
+</body>
+</html>

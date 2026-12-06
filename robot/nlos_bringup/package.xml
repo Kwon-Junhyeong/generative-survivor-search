@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>nlos_bringup</name>
+  <version>0.1.0</version>
+  <description>Robot description, controller configuration and launch files for the NLOS robot.</description>
+  <maintainer email="meoruu00@gmail.com">Junhyeong Kwon</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>nlos_base</exec_depend>
+  <exec_depend>nlos_imu</exec_depend>
+  <exec_depend>robot_localization</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>diff_drive_controller</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>slam_toolbox</exec_depend>
+  <exec_depend>rtabmap_slam</exec_depend>
+  <exec_depend>navigation2</exec_depend>
+  <exec_depend>pacecat</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+  <exec_depend>nlos_audio</exec_depend>
+  <exec_depend>nlos_camera</exec_depend>
+  <exec_depend>nlos_viewer</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

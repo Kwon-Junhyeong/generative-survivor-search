@@ -1,0 +1,28 @@
+# Robot geometry and drive constants for the URDF, diff_drive_controller and the web console: the single place to
+# edit them. Frame: turning center on the floor, X forward, Y left, Z up (base_link).
+wheel_radius: 0.03325       # m (66.5 mm wheel)
+wheel_separation: 0.179     # m
+counts_per_rev: 990         # encoder counts per wheel turn: 11 rising A edges per motor turn x 90:1
+max_counts_per_sec: 1800    # firmware MAX_TARGET; larger targets are clamped before sending
+# Arduino Nano (CH340): needs the ch341 kernel module
+serial_port: /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
+
+# Chassis outline seen from above, base_link meters, drawn by the web console. The Nav2 footprint in nav2.yaml
+# repeats front, rear and half_width by hand.
+chassis:
+  front: 0.0465             # turning center -> body front (X+)
+  rear: 0.2005              # turning center -> body rear (X-)
+  half_width: 0.1075
+  front_wells: {x0: -0.0365, x1: 0.0365, depth: 0.036}    # open to the sides, drive wheels
+  rear_wells: {x0: -0.1855, x1: -0.1295, depth: 0.056}    # open to the sides, swivel casters
+  wheel_width: 0.026
+  caster: {x: -0.1575, y: 0.0795, swing_d: 0.050}
+  camera_x: 0.043           # lens front
+
+# 3rd-4th floor pillars that cross the LiDAR scan plane, in base_link (= laser XY) meters.
+# No code reads this list: the scan is blanked by the measured masks in lidar.yaml. All lie inside the 0.1 m
+# minimum range.
+laser_occluders:
+  - {x: 0.028, y: 0.045, size: 0.009}    # front left, 9 mm round
+  - {x: 0.028, y: -0.045, size: 0.009}   # front right, 9 mm round
+  - {x: -0.064, y: 0.0, size: 0.012}     # rear cable pillar, 12 x 12 mm
