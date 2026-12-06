@@ -1,6 +1,6 @@
 # Generative Survivor Search
 
-A ground robot that searches a disaster site for a person calling from behind a wall, starting without a map. At each stop it listens, generates possible maps of the space its LiDAR has not seen, computes where the voice can be on each map, and drives toward the most likely place until it declares arrival. Graduation project at Chung-Ang University, August to November 2026.
+A ground robot that searches a disaster site for a person calling from behind a wall, starting without a map. At each stop it listens, generates possible maps of the space its LiDAR has not seen, computes where the voice can be on each map, and drives where it expects to reach the voice soonest until it declares arrival. Graduation project at Chung-Ang University, August to November 2026.
 
 <img src="docs/scene.png" width="675" alt="A robot with a microphone array in a corridor; a person calls from a room behind a wall, and the sound reaches the robot through the door">
 
@@ -75,7 +75,7 @@ The firmware runs a PI loop per wheel and stops both wheels when no valid line a
 
 **Why sound is not an input of the map model.** Once a map is fixed, the posterior over source cells is computed exactly, so a network that drew sources would only add sampling variance. Weighting maps drawn from the sound by the likelihood of the same sound would count it twice and make the posterior too narrow. Without sound the training data needs no wave simulation: 30,000 generated layouts, 240,000 observations with 1 to 14 stops.
 
-**Map model.** A conditional U-Net (32 to 256 channels, self-attention at 16 × 16, 10.3 M parameters) takes the noisy map and the observed free and occupied cells; 105,000 iterations, EMA weights. Each hypothesis is drawn with 10 DDIM steps (in simulation, 10 steps lost nothing against 20: SPL 0.885 and 0.886), and at every step the observed cells are set back to their observed values, as in SceneSense, so every map agrees with what the LiDAR saw. On the Jetson the eight maps and their posteriors take 0.96 s.
+**Map model.** A conditional U-Net (32 to 256 channels, self-attention at 16 × 16, 10.3 M parameters) takes the noisy map and the observed free and occupied cells; 105,000 iterations, EMA weights. Each hypothesis is drawn with 10 DDIM steps, and at every step the observed cells are set back to their observed values, as in SceneSense, so every map agrees with what the LiDAR saw. On the Jetson the eight maps and their posteriors take 0.96 s.
 
 **Posterior.** On a 128 × 128 grid of 0.2 m cells, Dijkstra from each listening point gives every cell its arrival direction: the direction of the farthest cell on the shortest free path that the robot can still see. The likelihood of a report (heard from a direction, or not heard) comes from the measured tables, with 5 % of reports from any direction and a probability of 0.2 that the source is silent during a listen. Each map's posterior is exact, its weight is its marginal likelihood, and the source posterior is the weighted mixture.
 
