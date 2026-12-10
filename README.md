@@ -1,6 +1,6 @@
 # Generative Survivor Search
 
-A ground robot that searches a disaster site for a person calling from behind a wall, starting without a map. At each stop it listens, generates possible maps of the space its LiDAR has not seen, computes where the voice can be on each map, and drives where it expects to reach the voice soonest until it declares arrival. Graduation project at Chung-Ang University, August to November 2026.
+A ground robot that searches a disaster site for a person calling from behind a wall, starting without a map. At each stop it listens, generates possible maps of the space its LiDAR has not seen, computes where the voice can be on each map, and drives where it expects to reach the voice soonest until it declares arrival. Graduation project at Chung-Ang University, August to November 2026 (Dean's Award, 2026 CAU Engineering Fair).
 
 <img src="docs/scene.png" width="675" alt="A robot with a microphone array in a corridor; a person calls from a room behind a wall, and the sound reaches the robot through the door">
 
